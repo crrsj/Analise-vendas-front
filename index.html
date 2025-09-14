@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Análise de Vendas</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --danger: #e63946;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+        }
+        
+        .center {
+            text-align: center;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .kpi-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .kpi-title {
+            font-size: 1rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+        
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .chart-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            text-align: center;
+            color: var(--dark);
+        }
+        
+        .sales-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .sales-table th, .sales-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        .sales-table th {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .sales-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .error {
+            color: var(--danger);
+            text-align: center;
+            margin: 10px 0;
+            padding: 10px;
+            background-color: rgba(230, 57, 70, 0.1);
+            border-radius: 5px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .loading {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .charts {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Análise de Vendas</h1>
+            <p class="subtitle">Cadastre vendas, analise dados e gere relatórios</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="card">
+            <h2>Cadastrar Nova Venda</h2>
+            
+            <form id="salesForm">
+                <div class="form-group">
+                    <label for="produto">Nome do Produto</label>
+                    <input type="text" id="produto" required placeholder="Ex: Notebook Dell">
+                </div>
+                
+                <div class="form-group">
+                    <label for="precoUnitario">Preço Unitário (R$)</label>
+                    <input type="number" id="precoUnitario" step="0.01" min="0" required placeholder="Ex: 3250.90">
+                </div>
+                
+                <div class="form-group">
+                    <label for="quantidade">Quantidade</label>
+                    <input type="number" id="quantidade" min="1" required placeholder="Ex: 2">
+                </div>
+                
+                <div class="center">
+                    <button type="submit" class="btn">Adicionar Venda</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="card">
+            <h2>Vendas Cadastradas</h2>
+            
+            <table class="sales-table">
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Preço Unitário</th>
+                        <th>Quantidade</th>
+                        <th>Total</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="salesList">
+                    <!-- Vendas serão adicionadas aqui dinamicamente -->
+                </tbody>
+            </table>
+            
+            <div class="actions">
+                <button id="analyzeBtn" class="btn btn-success" disabled>Analisar Vendas</button>
+                <button id="clearBtn" class="btn btn-danger" disabled>Limpar Tudo</button>
+                <button id="downloadBtn" class="btn" disabled>Download CSV</button>
+            </div>
+            
+            <div id="errorMsg" class="error hidden"></div>
+            
+            <div id="loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Processando dados...</p>
+            </div>
+        </div>
+        
+        <section id="results" class="hidden">
+            <h2>Resultados da Análise</h2>
+            
+            <div class="dashboard">
+                <div class="kpi-card">
+                    <div class="kpi-title">Faturamento Total</div>
+                    <div id="faturamentoTotal" class="kpi-value">R$ 0,00</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-title">Ticket Médio</div>
+                    <div id="ticketMedio" class="kpi-value">R$ 0,00</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-title">Produto Mais Vendido</div>
+                    <div id="produtoMaisVendido" class="kpi-value">-</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-title">Produto com Maior Faturamento</div>
+                    <div id="produtoMaiorFaturamento" class="kpi-value">-</div>
+                </div>
+            </div>
+            
+            <div class="charts">
+                <div class="chart-container">
+                    <div class="chart-title">Ranking de Produtos Mais Vendidos</div>
+                    <canvas id="rankingChart"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <div class="chart-title">Faturamento por Produto</div>
+                    <canvas id="faturamentoChart"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <div class="chart-title">Média de Preço por Produto</div>
+                    <canvas id="precoMedioChart"></canvas>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>Sistema de Análise de Vendas &copy; 2023</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos do DOM
+            const salesForm = document.getElementById('salesForm');
+            const salesList = document.getElementById('salesList');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const errorMsg = document.getElementById('errorMsg');
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+            
+            // Elementos para exibir os resultados
+            const faturamentoTotalEl = document.getElementById('faturamentoTotal');
+            const ticketMedioEl = document.getElementById('ticketMedio');
+            const produtoMaisVendidoEl = document.getElementById('produtoMaisVendido');
+            const produtoMaiorFaturamentoEl = document.getElementById('produtoMaiorFaturamento');
+            
+            // Array para armazenar as vendas
+            let vendas = [];
+            
+            // Referências para os gráficos
+            let rankingChart, faturamentoChart, precoMedioChart;
+            
+            // Evento para adicionar venda
+            salesForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const produto = document.getElementById('produto').value;
+                const precoUnitario = parseFloat(document.getElementById('precoUnitario').value);
+                const quantidade = parseInt(document.getElementById('quantidade').value);
+                
+                if (!produto || isNaN(precoUnitario) || isNaN(quantidade)) {
+                    showError('Por favor, preencha todos os campos corretamente.');
+                    return;
+                }
+                
+                // Adicionar venda ao array
+                vendas.push({ produto, precoUnitario, quantidade });
+                
+                // Atualizar a lista de vendas
+                updateSalesList();
+                
+                // Limpar o formulário
+                salesForm.reset();
+                
+                // Habilitar botões
+                analyzeBtn.disabled = false;
+                clearBtn.disabled = false;
+                downloadBtn.disabled = false;
+                
+                // Ocultar mensagens de erro
+                errorMsg.classList.add('hidden');
+            });
+            
+            // Evento para analisar vendas
+            analyzeBtn.addEventListener('click', function() {
+                if (vendas.length === 0) {
+                    showError('Não há vendas para analisar.');
+                    return;
+                }
+                
+                // Simular análise (substitua pela chamada real à sua API)
+                simulateAnalysis(vendas);
+                
+                // Ou descomente a linha abaixo para usar a API real
+                // sendToAPI(vendas);
+            });
+            
+            // Evento para limpar vendas
+            clearBtn.addEventListener('click', function() {
+                vendas = [];
+                updateSalesList();
+                results.classList.add('hidden');
+                analyzeBtn.disabled = true;
+                clearBtn.disabled = true;
+                downloadBtn.disabled = true;
+            });
+            
+            // Evento para download do CSV
+            downloadBtn.addEventListener('click', function() {
+                if (vendas.length === 0) {
+                    showError('Não há vendas para exportar.');
+                    return;
+                }
+                
+                downloadCSV();
+            });
+            
+            function updateSalesList() {
+                salesList.innerHTML = '';
+                
+                vendas.forEach((venda, index) => {
+                    const total = venda.precoUnitario * venda.quantidade;
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>${venda.produto}</td>
+                        <td>R$ ${venda.precoUnitario.toFixed(2)}</td>
+                        <td>${venda.quantidade}</td>
+                        <td>R$ ${total.toFixed(2)}</td>
+                        <td>
+                            <button class="btn btn-danger" onclick="removeSale(${index})">Remover</button>
+                        </td>
+                    `;
+                    
+                    salesList.appendChild(row);
+                });
+            }
+            
+            function simulateAnalysis(vendasData) {
+                loading.classList.remove('hidden');
+                errorMsg.classList.add('hidden');
+                
+                // Simular tempo de processamento
+                setTimeout(() => {
+                    // Calcular métricas básicas
+                    const quantidadePorProduto = {};
+                    const faturamentoPorProduto = {};
+                    const precosPorProduto = {};
+                    
+                    let faturamentoTotal = 0;
+                    
+                    vendasData.forEach(venda => {
+                        const { produto, precoUnitario, quantidade } = venda;
+                        const total = precoUnitario * quantidade;
+                        
+                        faturamentoTotal += total;
+                        
+                        // Quantidade por produto
+                        quantidadePorProduto[produto] = (quantidadePorProduto[produto] || 0) + quantidade;
+                        
+                        // Faturamento por produto
+                        faturamentoPorProduto[produto] = (faturamentoPorProduto[produto] || 0) + total;
+                        
+                        // Preços por produto
+                        if (!precosPorProduto[produto]) {
+                            precosPorProduto[produto] = [];
+                        }
+                        precosPorProduto[produto].push(precoUnitario);
+                    });
+                    
+                    // Produto mais vendido
+                    let produtoMaisVendido = '';
+                    let maxQuantidade = 0;
+                    
+                    for (const produto in quantidadePorProduto) {
+                        if (quantidadePorProduto[produto] > maxQuantidade) {
+                            maxQuantidade = quantidadePorProduto[produto];
+                            produtoMaisVendido = produto;
+                        }
+                    }
+                    
+                    // Produto com maior faturamento
+                    let produtoMaiorFaturamento = '';
+                    let maxFaturamento = 0;
+                    
+                    for (const produto in faturamentoPorProduto) {
+                        if (faturamentoPorProduto[produto] > maxFaturamento) {
+                            maxFaturamento = faturamentoPorProduto[produto];
+                            produtoMaiorFaturamento = produto;
+                        }
+                    }
+                    
+                    // Média de preço por produto
+                    const mediaPrecoPorProduto = {};
+                    for (const produto in precosPorProduto) {
+                        const media = precosPorProduto[produto].reduce((a, b) => a + b, 0) / precosPorProduto[produto].length;
+                        mediaPrecoPorProduto[produto] = media;
+                    }
+                    
+                    // Ticket médio
+                    const ticketMedio = faturamentoTotal / vendasData.length;
+                    
+                    // Criar objeto de resposta simulado
+                    const responseData = {
+                        faturamentoTotal,
+                        ticketMedio,
+                        produtoMaisVendido,
+                        produtoComMaiorFaturamento: produtoMaiorFaturamento,
+                        rankingProdutosMaisVendidos: quantidadePorProduto,
+                        mediaPrecoPorProduto
+                    };
+                    
+                    // Exibir os resultados
+                    displayResults(responseData);
+                    loading.classList.add('hidden');
+                }, 1000);
+            }
+            
+            function sendToAPI(vendasData) {
+                // URL da sua API (ajuste conforme necessário)
+                const apiUrl = 'http://localhost:8080/api/vendas/analise';
+                
+                loading.classList.remove('hidden');
+                errorMsg.classList.add('hidden');
+                
+                fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ vendas: vendasData })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Erro na resposta da API: ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Exibir os resultados
+                    displayResults(data);
+                    loading.classList.add('hidden');
+                })
+                .catch(error => {
+                    showError('Erro ao comunicar com a API: ' + error.message);
+                    loading.classList.add('hidden');
+                });
+            }
+            
+            function displayResults(data) {
+                // Atualizar os KPIs
+                faturamentoTotalEl.textContent = formatCurrency(data.faturamentoTotal);
+                ticketMedioEl.textContent = formatCurrency(data.ticketMedio);
+                produtoMaisVendidoEl.textContent = data.produtoMaisVendido || '-';
+                produtoMaiorFaturamentoEl.textContent = data.produtoComMaiorFaturamento || '-';
+                
+                // Criar os gráficos
+                createRankingChart(data.rankingProdutosMaisVendidos);
+                createFaturamentoChart(data.rankingProdutosMaisVendidos, data.mediaPrecoPorProduto);
+                createPrecoMedioChart(data.mediaPrecoPorProduto);
+                
+                // Exibir resultados
+                results.classList.remove('hidden');
+            }
+            
+            function createRankingChart(rankingData) {
+                const ctx = document.getElementById('rankingChart').getContext('2d');
+                
+                // Ordenar os dados para o gráfico
+                const produtos = Object.keys(rankingData);
+                const quantidades = Object.values(rankingData);
+                
+                if (rankingChart) {
+                    rankingChart.destroy();
+                }
+                
+                rankingChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: produtos,
+                        datasets: [{
+                            label: 'Quantidade Vendida',
+                            data: quantidades,
+                            backgroundColor: 'rgba(67, 97, 238, 0.7)',
+                            borderColor: 'rgba(67, 97, 238, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Quantidade Vendida'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Produtos'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            function createFaturamentoChart(rankingData, mediaPrecoData) {
+                const ctx = document.getElementById('faturamentoChart').getContext('2d');
+                
+                // Calcular o faturamento por produto (quantidade * preço médio)
+                const faturamentoPorProduto = {};
+                for (const produto in rankingData) {
+                    const quantidade = rankingData[produto];
+                    const precoMedio = mediaPrecoData[produto] || 0;
+                    faturamentoPorProduto[produto] = quantidade * precoMedio;
+                }
+                
+                const produtos = Object.keys(faturamentoPorProduto);
+                const faturamentos = Object.values(faturamentoPorProduto);
+                
+                if (faturamentoChart) {
+                    faturamentoChart.destroy();
+                }
+                
+                faturamentoChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: produtos,
+                        datasets: [{
+                            label: 'Faturamento (R$)',
+                            data: faturamentos,
+                            backgroundColor: 'rgba(76, 201, 240, 0.7)',
+                            borderColor: 'rgba(76, 201, 240, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Faturamento (R$)'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Produtos'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            function createPrecoMedioChart(mediaPrecoData) {
+                const ctx = document.getElementById('precoMedioChart').getContext('2d');
+                
+                const produtos = Object.keys(mediaPrecoData);
+                const precos = Object.values(mediaPrecoData);
+                
+                if (precoMedioChart) {
+                    precoMedioChart.destroy();
+                }
+                
+                precoMedioChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: produtos,
+                        datasets: [{
+                            label: 'Preço Médio (R$)',
+                            data: precos,
+                            backgroundColor: 'rgba(230, 57, 70, 0.2)',
+                            borderColor: 'rgba(230, 57, 70, 1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Preço Médio (R$)'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Produtos'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            function downloadCSV() {
+                // Criar conteúdo do CSV
+                let csvContent = "produto,precoUnitario,quantidade\n";
+                
+                vendas.forEach(venda => {
+                    csvContent += `${venda.produto},${venda.precoUnitario},${venda.quantidade}\n`;
+                });
+                
+                // Criar um blob com o conteúdo
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                
+                // Criar um link para download
+                const link = document.createElement('a');
+                const url = URL.createObjectURL(blob);
+                
+                link.setAttribute('href', url);
+                link.setAttribute('download', 'vendas.csv');
+                link.style.visibility = 'hidden';
+                
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+            
+            function removeSale(index) {
+                vendas.splice(index, 1);
+                updateSalesList();
+                
+                if (vendas.length === 0) {
+                    analyzeBtn.disabled = true;
+                    clearBtn.disabled = true;
+                    downloadBtn.disabled = true;
+                    results.classList.add('hidden');
+                }
+            }
+            
+            function formatCurrency(value) {
+                return new Intl.NumberFormat('pt-BR', {
+                    style: 'currency',
+                    currency: 'BRL'
+                }).format(value);
+            }
+            
+            function showError(message) {
+                errorMsg.textContent = message;
+                errorMsg.classList.remove('hidden');
+            }
+            
+            // Tornar a função removeSale global para que possa ser chamada pelos botões
+            window.removeSale = removeSale;
+        });
+    </script>
+</body>
+</html>
